@@ -2,7 +2,7 @@
 
 [Open Lessonfolio on Vercel](https://lessonfolio-workspace-o8rp.vercel.app)
 
-The public teacher desk, offline planner and student reader were verified on 1 December 2026. Hosted AI generation is awaiting a production provider credential.
+On 1 December 2026, the production Groq planner generated two activities for JSS3 English. A teacher-reviewed activity appeared in the shared student edition. [Live verification](docs/verification.md#public-deployment)
 
 A secondary-school teacher can prepare several lessons, ask for differentiated exercises, and publish exactly the activities and resources they have reviewed. Lessonfolio is the AI-Assisted Teacher Workspace, Frontend Advanced Project 5 in the FlexiSAF capstone.
 

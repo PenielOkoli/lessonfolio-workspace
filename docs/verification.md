@@ -16,7 +16,9 @@ Tested on 1 December 2026 with the production Next.js build, Node 22 and Chrome.
 
 Vercel deployed GitHub main commit `21be68fa4a6d221a96827405de589a2a0ca8edf0` on 1 December 2026. [Open the live workspace](https://lessonfolio-workspace-o8rp.vercel.app).
 
-On the public JSS3 English lesson, the offline planner produced two draft activities. Approving one, rejecting the other and publishing yielded a separate student link displaying the approved exercise and the attached passage. The live hosted-model request returned a provider-unavailable message. Vercel AI Gateway offered card verification for free credits. A dedicated Groq production key can enable the same server route.
+On the public JSS3 English lesson, the offline planner produced two draft activities. Approving one, rejecting the other and publishing yielded a separate student link displaying the approved exercise and the attached passage. The initial hosted-model request returned a provider-unavailable message.
+
+After configuring the project’s Production Groq secret and switching the route to `openai/gpt-oss-120b`, application commit `8df9500b622ba6d58688f462e44f0680824cb05d` deployed successfully. On the public teacher desk, Generate AI plan returned two pending activities, “Guided Inference Exercise” and “Partner Discussion Challenge”, with teaching rationales. The first draft used a hypothetical broken vase. During review, its example was replaced with Amaka checking her folded speech, a detail in the attached passage. The reviewer approved the revision and rejected the partner activity. A separate tab opened student edition 2, displayed the exact revised prompt and omitted the rejected activity. This live check complements the deterministic API and browser fixtures.
 
 ## Example outputs
 
