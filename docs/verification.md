@@ -12,6 +12,12 @@ Tested on 1 December 2026 with the production Next.js build, Node 22 and Chrome.
 | Backup and recovery | Exported three notebooks, restored three separate copies, rejected an invalid file and recovered all six on reload. |
 | Provider evidence | API tests substitute a controlled upstream response. The browser also uses a labelled test fixture for the hosted-plan flow. These checks do not establish live model availability or teaching quality. |
 
+## Public deployment
+
+Vercel deployed GitHub main commit `21be68fa4a6d221a96827405de589a2a0ca8edf0` on 1 December 2026. [Open the live workspace](https://lessonfolio-workspace-o8rp.vercel.app).
+
+On the public JSS3 English lesson, the offline planner produced two draft activities. Approving one, rejecting the other and publishing yielded a separate student link displaying the approved exercise and the attached passage. The live hosted-model request returned a provider-unavailable message. Vercel AI Gateway offered card verification for free credits. A dedicated Groq production key can enable the same server route.
+
 ## Example outputs
 
 | Input | Observed output | Source |
