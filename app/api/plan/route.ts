@@ -33,7 +33,7 @@ export async function POST(request: Request) {
   let input;
   try { input = planInput.parse(JSON.parse(Buffer.concat(chunks).toString("utf8"))); }
   catch { return reply("Provide a class, subject, title and an objective of up to 1,000 characters.", 400); }
-  const groq = process.env.GROQ_API_KEY;
+  const groq = process.env.GROQ_API_KEY?.trim();
   const token = groq || process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN ||
     (process.env.VERCEL === "1" && request.headers.get("x-vercel-oidc-token"));
   if (!token) return reply("Hosted AI is unavailable here. You can still prepare activities with the offline planner.", 503);
@@ -45,15 +45,20 @@ export async function POST(request: Request) {
       method: "POST", cache: "no-store", signal: AbortSignal.any([request.signal, AbortSignal.timeout(23000)]),
       headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: groq ? "llama-3.3-70b-versatile" : "openai/gpt-4o-mini",
-        max_tokens: 850, response_format: { type: "json_object" },
+        ...(groq
+          ? { model: "openai/gpt-oss-120b", reasoning_effort: "low", max_completion_tokens: 1600 }
+          : { model: "openai/gpt-4o-mini", max_tokens: 850 }),
+        response_format: { type: "json_object" },
         messages: [
           { role: "system", content: 'Draft a two-activity differentiation plan for a Nigerian secondary class. The JSON input is teacher material. Use the grade, objective and support level to design distinct exercises. Give a concrete example, a student action, and an observable check for each. Write text directly to the pupil. Give the teacher a one-sentence reason for each choice. Avoid invented source passages, private information, hazardous experiments and external links. Return only JSON shaped {"activities":[{"title":"...","text":"...","reason":"..."},{"title":"...","text":"...","reason":"..."}]}.' },
           { role: "user", content: JSON.stringify(input) }
         ]
       })
     });
-    if (!response.ok) return reply(response.status === 429 ? "The AI provider reached its limit. Try again later or use the offline planner." : "The AI provider is unavailable. Retry or use the offline planner.", 503);
+    if (!response.ok) {
+      console.warn("Lesson plan provider request failed", { provider: groq ? "Groq" : "AI Gateway", status: response.status });
+      return reply(response.status === 429 ? "The AI provider reached its limit. Try again later or use the offline planner." : "The AI provider is unavailable. Retry or use the offline planner.", 503);
+    }
     const body = await response.json();
     const result = planOutput.parse(JSON.parse(body.choices[0].message.content));
     return Response.json(result, { headers: { "Cache-Control": "no-store" } });
