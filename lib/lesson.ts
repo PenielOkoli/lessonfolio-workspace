@@ -2,14 +2,14 @@ import { z } from "zod";
 
 const decision = z.enum(["pending", "approved", "rejected"]);
 const activity = z.object({
-  id: z.string(), title: z.string(), text: z.string(), decision
+  id: z.string(), title: z.string(), text: z.string(), source: z.string().optional(), reason: z.string().optional(), decision
 });
 const resource = z.object({ id: z.string().optional(), title: z.string(), content: z.string(), attached: z.boolean() });
 const draftSchema = z.object({
   title: z.string(), objective: z.string(), instructions: z.string(),
   activities: z.array(activity), resources: z.array(resource)
 });
-const editionSchema = z.object({
+export const editionSchema = z.object({
   version: z.number().int().positive(), title: z.string(), objective: z.string(),
   instructions: z.string(), activities: z.array(activity.pick({ title: true, text: true })),
   resources: z.array(resource.pick({ id: true, title: true, content: true }))

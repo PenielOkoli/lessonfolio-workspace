@@ -1,45 +1,29 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowUpRight, BookOpen, Check, CheckCircle2, ChevronDown, CircleAlert, ClipboardList, FileText, Layers, LayoutDashboard, Plus, Send, Sparkles } from "lucide-react";
 import { NotebookCover } from "./notebook-cover";
 import { ResourceRow } from "./resource-row";
 import { ResourceForm } from "./resource-form";
-import { classroom, exampleWorkspace } from "../lib/sample";
-import { publicationIssue, publishLesson, reviewActivity, reviseActivity, workspaceSchema } from "../lib/lesson";
+import { useNotebooks } from "./use-notebooks";
+import { NotebookBackup } from "./notebook-backup";
+import { NotebookPicker } from "./notebook-picker";
+import { PlanControls } from "./plan-controls";
+import { ImportExercises } from "./import-exercises";
+import { EditionView } from "./edition-view";
+import { publicationIssue, publishLesson, reviewActivity, reviseActivity } from "../lib/lesson";
 import type { Draft, Workspace } from "../lib/lesson";
-import { suggestActivities, type ClassNeed } from "../lib/suggestions";
-
-const key = "lessonfolio.workspace.v1";
-
 export function LessonDesk() {
-  const [workspace, setWorkspace] = useState<Workspace>(exampleWorkspace);
-  const [ready, setReady] = useState(false);
-  const [saveEnabled, setSaveEnabled] = useState(false);
-  const [storageNote, setStorageNote] = useState("Opening notebook…");
+  const { books, setBooks, active, select, ready, storageNote } = useNotebooks();
+  const book = books.find(item => item.id === active) ?? books[0];
+  const workspace = book.workspace;
+  const classroom = book.grade + " " + book.subject;
   const [notice, setNotice] = useState("");
   const [student, setStudent] = useState(false);
-  const [need, setNeed] = useState<ClassNeed>("guided");
-
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(key);
-      if (raw) setWorkspace(workspaceSchema.parse(JSON.parse(raw)));
-      setSaveEnabled(true);
-    } catch {
-      setStorageNote("Session only. Your saved notebook could not be opened.");
-    }
-    setReady(true);
-  }, []);
-  useEffect(() => {
-    if (!saveEnabled) return;
-    try {
-      localStorage.setItem(key, JSON.stringify(workspace));
-      setStorageNote("Saved on this device");
-    } catch {
-      setStorageNote("Session only. Browser storage is unavailable.");
-    }
-  }, [workspace, saveEnabled]);
+  function setWorkspace(change: (current: Workspace) => Workspace) {
+    setBooks(current => current.map(item => item.id === book.id ? { ...item, workspace: change(item.workspace) } : item));
+  }
+  function selectBook(id: string) { select(id); setNotice(""); setStudent(false); }
 
   const { draft, edition } = workspace;
   const approved = draft.activities.filter(item => item.decision === "approved").length;
@@ -57,12 +41,6 @@ export function LessonDesk() {
     }));
   }
 
-  function suggest() {
-    const batchId = crypto.randomUUID();
-    const activities = suggestActivities(draft.objective, need).map(item => ({ ...item, id: batchId + "-" + item.id }));
-    edit(current => ({ ...current, activities: [...current.activities, ...activities] }));
-    setNotice("Two suggestions are ready for review.");
-  }
   function publish() {
     setWorkspace(current => publishLesson(current));
     setStudent(true);
@@ -85,9 +63,12 @@ export function LessonDesk() {
         <button aria-pressed={!student} onClick={() => openView(false)}><LayoutDashboard/>Teacher desk</button>
         <button aria-pressed={student} onClick={() => openView(true)}><BookOpen/>Student view</button>
       </nav>
-      <span className="saveState">{saveEnabled && storageNote === "Saved on this device" ? <CheckCircle2/> : <CircleAlert/>}{storageNote}</span>
+      <span className="saveState">{storageNote === "Saved on this device" ? <CheckCircle2/> : <CircleAlert/>}{storageNote}</span>
     </div></header>
     <main id="notebook" tabIndex={-1}>
+      {!student && ready && <NotebookPicker books={books} active={book.id} select={selectBook} add={entry => {
+        setBooks(current => [...current, entry]); selectBook(entry.id);
+      }}/>}
       <div className="mast">
         <div className="mastText">
           <p className="mastMeta"><span>{student ? "Student edition" : "Lesson notebook"}</span><i aria-hidden="true"/>{classroom}</p>
@@ -102,26 +83,20 @@ export function LessonDesk() {
       </nav>}
       <p role="status" className={notice ? "notice" : "sr"}>{notice}</p>
       {student ? <article className="paper reading">
-        {edition ? <>
-          <h2>Learning objective</h2><p>{edition.objective}</p>
-          {edition.instructions && <><h2>Instructions</h2><p>{edition.instructions}</p></>}
-          {edition.activities.map((item, i) => <section key={i}><h2>{item.title}</h2><p>{item.text}</p></section>)}
-          {edition.resources.length > 0 && <h2>Learning resources</h2>}
-          {edition.resources.map((item, index) => <details key={item.id ?? `sample-${index}`}><summary>{item.title}</summary><p>{item.content}</p></details>)}
-        </> : <><BookOpen/><h2>Your first edition starts at the teacher desk.</h2><p>Publish a lesson to see the student copy here.</p></>}
+        {edition ? <EditionView key={book.id + edition.version} handout={{ classroom, edition }} sharing/> : <><BookOpen/><h2>Your first edition starts at the teacher desk.</h2><p>Publish a lesson to see the student copy here.</p></>}
         <button className="outline" onClick={() => openView(false)}>Return to teacher desk</button>
-      </article> : <div className="grid"><fieldset disabled={!ready} className="editor" aria-label="Lesson editor">
+      </article> : <div className="grid"><fieldset key={book.id} disabled={!ready} className="editor" aria-label="Lesson editor">
         <section id="lesson-draft" className="paper"><div className="sectionTitle"><FileText/><h2>Lesson draft</h2></div>
-          <label>Lesson title<input value={draft.title} onChange={e => edit(d => ({ ...d, title: e.target.value }))}/></label>
-          <label>Learning objective<textarea rows={2} value={draft.objective} onChange={e => edit(d => ({ ...d, objective: e.target.value }))}/></label>
+          <label>Lesson title<input maxLength={160} value={draft.title} onChange={e => edit(d => ({ ...d, title: e.target.value }))}/></label>
+          <label>Learning objective<textarea maxLength={1000} rows={2} value={draft.objective} onChange={e => edit(d => ({ ...d, objective: e.target.value }))}/></label>
           <label>Student instructions<textarea rows={3} value={draft.instructions} onChange={e => edit(d => ({ ...d, instructions: e.target.value }))}/></label>
         </section>
         <section id="lesson-activities" className="paper"><div className="sectionTitle"><Sparkles/><h2>Activity suggestions</h2></div>
-          <p className="muted">Rule-based drafts use your objective and the support your class needs. Approve each activity you want to include.</p>
-          <label>Class need<select value={need} onChange={e => setNeed(e.target.value as ClassNeed)}><option value="guided">Guided practice</option><option value="extension">Extension challenge</option></select></label>
-          <button className="outline" disabled={!draft.objective.trim()} onClick={suggest}>Suggest activities</button>
+          <PlanControls lesson={{ grade: book.grade, subject: book.subject, title: draft.title, objective: draft.objective }}
+            onAdd={items => edit(d => ({ ...d, activities: [...d.activities, ...items] }))}/>
           {draft.activities.map((item, index) => <article className="activity" key={item.id}>
             <div className="row"><strong>{item.title}</strong><span className={`tag ${item.decision}`}>{item.decision}</span></div>
+            {item.source && <p className="activityReason">{item.source}{item.reason && " · " + item.reason}</p>}
             <label>Activity {index + 1}<textarea rows={3} value={item.text} onChange={e => edit(d => reviseActivity(d, item.id, e.target.value))}/></label>
             <div className="actions"><button className="outline" disabled={!item.text.trim() || item.decision === "approved"} onClick={() => edit(d => reviewActivity(d, item.id, "approved"))}><Check size={15}/> Approve</button>
             <button className="quiet" disabled={item.decision === "rejected"} onClick={() => edit(d => reviewActivity(d, item.id, "rejected"))}>Reject</button></div>
@@ -136,6 +111,7 @@ export function LessonDesk() {
               setNotice("Resource saved. Select its checkbox to attach it to the lesson.");
             }} />
           </details>
+          <ImportExercises onImport={items => edit(d => ({ ...d, resources: [...d.resources, ...items] }))}/>
           {draft.resources.map((item, index) => (
             <ResourceRow key={item.id ?? `sample-${index}`} item={item}
               onAttach={attached => updateResource(index, { attached })}
@@ -160,6 +136,7 @@ export function LessonDesk() {
           <a href="#lesson-activities"><Sparkles/>Activity suggestions<ArrowUpRight/></a>
           <a href="#lesson-resources"><Layers/>Resources<ArrowUpRight/></a>
         </nav>
+        <NotebookBackup books={books} restore={copies => setBooks(current => [...current, ...copies])}/>
       </aside>
       </div>}
     </main></>;

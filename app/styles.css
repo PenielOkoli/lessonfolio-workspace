@@ -172,3 +172,38 @@ form [role="alert"] { color: #904024; font-size: 14px; margin-top: 12px; }
   .mastText, .reading { padding: 14px 0; }
   .reading { border: 0; box-shadow: none; }
 }
+
+.shelf { margin-bottom: 18px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.shelfBar { display: flex; align-items: center; gap: 14px; }
+.shelfBar > svg { color: var(--pine); width: 21px; flex: none; }
+.bookChoice { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; margin: 0; }
+.bookChoice span { white-space: nowrap; font-size: 13px; color: var(--muted); }
+.bookChoice select { max-width: 550px; }
+.shelfBar button { flex: none; }
+.newBook { display: grid; grid-template-columns: .6fr 1fr 1.4fr auto; gap: 12px; align-items: end; padding-top: 6px; }
+.newBook button { margin-bottom: 1px; }
+.planner .primary { width: auto; }
+.planner small, .importer small, .handoutTools small { display: block; margin-top: 9px; font-size: 12px; color: var(--muted); }
+.inlineStatus, .importer p, .activityReason, .handoutTools span { display: block; font-size: 13px; color: var(--pine); margin-top: 8px; }
+.importer { margin: 16px 0; }
+.importer label { margin-top: 0; }
+input[type=file] { font-size: 13px; }
+input[type=file]::file-selector-button { border: 0; background: var(--wash); color: var(--pine); padding: 6px 10px; border-radius: 4px; }
+.handoutTools { margin-top: 24px; border-top: 1px solid var(--line); }
+.handoutTools button { margin-top: 0; }
+.studentMast { margin-top: 24px; grid-template-columns: 1fr; min-height: 175px; }
+@media(max-width:700px) {
+  .shelf { padding: 10px; margin-bottom: 12px; }
+  .shelfBar { gap: 8px; align-items: end; }
+  .shelfBar > svg { display: none; }
+  .bookChoice { display: grid; gap: 3px; }
+  .bookChoice select { font-size: 14px; }
+  .shelfBar button { padding-inline: 9px; }
+  .newBook { grid-template-columns: 1fr; gap: 0; }
+  .newBook button { margin-top: 10px; }
+}
+@media print { .handoutTools, .shelf { display: none; } }
+
+.backup { margin: 20px 0; font-size: 14px; color: var(--muted); }
+.backup summary { font-weight: 650; color: var(--pine); }
+.backup p { margin: 10px 0; }

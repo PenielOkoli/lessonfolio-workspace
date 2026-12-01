@@ -6,8 +6,8 @@ test("teacher decisions survive publication, a later edit and a reload", async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: info.outputPath("teacher-overview.png") });
   await page.getByRole("button", { name: "Suggest activities" }).click();
-  const first = page.getByRole("article").filter({ hasText: "Worked example" });
-  const second = page.getByRole("article").filter({ hasText: "Check for understanding" });
+  const first = page.getByRole("article").filter({ has: page.getByText("Worked example", { exact: true }) });
+  const second = page.getByRole("article").filter({ has: page.getByText("Check for understanding", { exact: true }) });
   const approved = "Use two equal strips to explain one half and two quarters.";
   await first.getByRole("textbox").fill(approved);
   await first.getByRole("button", { name: "Approve", exact: true }).click();
